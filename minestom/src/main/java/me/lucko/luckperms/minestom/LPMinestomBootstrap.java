@@ -71,6 +71,14 @@ public final class LPMinestomBootstrap implements LuckPermsBootstrap {
         this.plugin.disable();
     }
 
+    void registerPermission(@NotNull String permission) {
+        this.plugin.getPermissionRegistry().offer(permission);
+    }
+
+    @NotNull LPMinestomPlugin getPlugin() {
+        return this.plugin;
+    }
+
     @Override
     public PluginLogger getPluginLogger() {
         return this.logger;
@@ -98,7 +106,7 @@ public final class LPMinestomBootstrap implements LuckPermsBootstrap {
 
     @Override
     public String getVersion() {
-        return "@VERSION@";
+        return "5.5.0";
     }
 
     @Override

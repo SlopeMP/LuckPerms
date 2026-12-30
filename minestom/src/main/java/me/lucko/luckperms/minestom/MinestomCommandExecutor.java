@@ -37,6 +37,14 @@ public final class MinestomCommandExecutor extends CommandManager {
         public LuckPermsCommand() {
             super("luckperms", "lp", "perm", "perms", "permission", "permissions");
 
+            this.setCondition((sender, commandString) -> {
+                if (commandString != null) {
+                    return true;
+                }
+                Sender wrapped = plugin.getSenderFactory().wrap(sender);
+                return wrapped.isConsole() || hasPermissionForAny(wrapped);
+            });
+
             final var params = ArgumentType.StringArray("params");
 
             params.setSuggestionCallback((sender, context, suggestion) -> {

@@ -8,6 +8,7 @@ import java.util.stream.Collectors;
 import me.lucko.luckperms.common.util.EnumNamer;
 import me.lucko.luckperms.minestom.context.ContextProvider;
 import net.luckperms.api.context.DefaultContextKeys;
+import net.minestom.server.MinecraftServer;
 import net.minestom.server.entity.GameMode;
 import net.minestom.server.entity.Player;
 import net.minestom.server.event.Event;
@@ -42,7 +43,13 @@ public final class GameModeContextProvider implements ContextProvider {
 
     @Override
     public void register(@NonNull Consumer<Player> contextUpdateSignaller, @NonNull EventNode<Event> eventNode) {
-        eventNode.addListener(PlayerGameModeChangeEvent.class, event -> contextUpdateSignaller.accept(event.getPlayer()));
+        eventNode.addListener(PlayerGameModeChangeEvent.class, event ->
+                MinecraftServer.getSchedulerManager().scheduleNextProcess(() -> {
+                    if (!event.isCancelled() && event.getPlayer().isOnline()) {
+                        contextUpdateSignaller.accept(event.getPlayer());
+                    }
+                })
+        );
     }
 
 }

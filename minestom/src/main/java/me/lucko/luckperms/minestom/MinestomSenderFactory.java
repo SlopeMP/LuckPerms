@@ -10,6 +10,9 @@ import net.minestom.server.MinecraftServer;
 import net.minestom.server.command.CommandSender;
 import net.minestom.server.command.ConsoleSender;
 import net.minestom.server.entity.Player;
+import net.minestom.server.event.EventListener;
+import net.minestom.server.event.player.PlayerSpawnEvent;
+import net.minestom.server.network.ConnectionState;
 
 public final class MinestomSenderFactory extends SenderFactory<LPMinestomPlugin, CommandSender> {
 
@@ -32,7 +35,17 @@ public final class MinestomSenderFactory extends SenderFactory<LPMinestomPlugin,
 
     @Override
     protected void sendMessage(CommandSender sender, Component message) {
-        sender.sendMessage(TranslationManager.render(message));
+        Component rendered = TranslationManager.render(message);
+        if (sender instanceof Player player && player.getPlayerConnection().getServerState() != ConnectionState.PLAY) {
+            player.eventNode().addListener(
+                    EventListener.builder(PlayerSpawnEvent.class)
+                            .expireCount(1)
+                            .handler(event -> event.getPlayer().sendMessage(rendered))
+                            .build()
+            );
+            return;
+        }
+        sender.sendMessage(rendered);
     }
 
     @Override

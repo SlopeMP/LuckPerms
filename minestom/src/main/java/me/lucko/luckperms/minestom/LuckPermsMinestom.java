@@ -35,6 +35,16 @@ public final class LuckPermsMinestom {
         bootstrap = null;
     }
 
+    public static void registerPermission(@NotNull String permission) {
+        if (bootstrap != null) {
+            bootstrap.registerPermission(permission);
+        }
+    }
+
+    static @Nullable LPMinestomPlugin plugin() {
+        return bootstrap == null ? null : bootstrap.getPlugin();
+    }
+
     public interface Builder {
 
         /**
